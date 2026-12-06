@@ -28,8 +28,13 @@ CONSULTANT CAPABILITIES & RESPONSE STRUCTURE:
 def resolve_chat_model(db: Session) -> str:
     setting = db.query(AppSetting).filter(AppSetting.key == "gemini_chat_model").first()
     if setting and setting.value.strip():
-        return setting.value.strip()
-    return GEMINI_CHAT_MODEL
+        chosen = setting.value.strip()
+    else:
+        chosen = GEMINI_CHAT_MODEL
+    # Upgrade deprecated model IDs automatically so Render/old .env configs never 404
+    if chosen in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
+        return "gemini-3.5-flash-lite"
+    return chosen
 
 
 def _build_context_block(chunks: List[RetrievedChunk]) -> str:
@@ -150,12 +155,12 @@ def generate_consultant_reply(
     }
 
     candidate_models = [chat_model]
-    for fallback_m in ("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"):
+    for fallback_m in ("gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.1-flash-lite"):
         if fallback_m not in candidate_models:
             candidate_models.append(fallback_m)
 
     last_err = ""
-    with httpx.Client(timeout=60.0) as client:
+    with httpx.Client(timeout=28.0) as client:
         for m_name in candidate_models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
             try:

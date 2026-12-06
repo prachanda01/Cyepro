@@ -159,7 +159,7 @@ def embed_texts_gemini(
         all_vecs: List[np.ndarray] = []
         failed = False
         try:
-            with httpx.Client(timeout=25.0) as client:
+            with httpx.Client(timeout=12.0) as client:
                 for start in range(0, len(texts), batch_size):
                     batch = texts[start : start + batch_size]
                     payload = {

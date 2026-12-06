@@ -263,7 +263,7 @@ def extract_pdf_chunks(
             page_num = page_idx + 1
             raw_page_text = page.get_text("text") or ""
             raw_low = raw_page_text.lower()
-            looks_like_table_page = any(
+            looks_like_table_page = len(raw_page_text) > 700 and any(
                 kw in raw_low
                 for kw in (
                     "variant",
@@ -271,8 +271,6 @@ def extract_pdf_chunks(
                     "technical specifications",
                     "engine & trim",
                     "engine and trim",
-                    "dimensions",
-                    "●",
                 )
             )
             words = page.get_text("words") if looks_like_table_page else []
