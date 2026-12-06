@@ -12,6 +12,6 @@ services:
       - key: AUTO_SEED_SAMPLES
         value: "true"
       - key: GEMINI_CHAT_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash
       - key: GEMINI_EMBED_MODEL
         value: gemini-embedding-001

@@ -221,7 +221,7 @@ function openSettingsModal() {
       <div><strong>Active Chat Model:</strong> ${escapeHtml(s.chat_model)}</div>
       <div><strong>Indexed Brochures:</strong> ${s.indexed_documents} / ${s.total_documents} (${s.total_chunks} chunks)</div>
     `;
-    $("#gemini-model-select").value = s.chat_model || "gemini-2.5-flash";
+    $("#gemini-model-select").value = s.chat_model || "gemini-3.5-flash";
   }
   $("#settings-feedback").classList.add("hidden");
   $("#settings-modal").classList.remove("hidden");
