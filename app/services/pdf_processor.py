@@ -1,3 +1,4 @@
+import gc
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -260,13 +261,30 @@ def extract_pdf_chunks(
         for page_idx in range(page_count):
             page = doc[page_idx]
             page_num = page_idx + 1
-            words = page.get_text("words")
+            raw_page_text = page.get_text("text") or ""
+            raw_low = raw_page_text.lower()
+            looks_like_table_page = any(
+                kw in raw_low
+                for kw in (
+                    "variant",
+                    "key features",
+                    "technical specifications",
+                    "engine & trim",
+                    "engine and trim",
+                    "dimensions",
+                    "●",
+                )
+            )
+            words = page.get_text("words") if looks_like_table_page else []
             large_table_boxes: List[Tuple[float, float, float, float]] = []
 
-            try:
-                tabs = page.find_tables()
-                tables_list = tabs.tables if tabs else []
-            except Exception:
+            if looks_like_table_page:
+                try:
+                    tabs = page.find_tables()
+                    tables_list = tabs.tables if tabs else []
+                except Exception:
+                    tables_list = []
+            else:
                 tables_list = []
 
             for tab in tables_list:
@@ -319,6 +337,13 @@ def extract_pdf_chunks(
                         )
                     )
                     chunk_idx += 1
+
+            # Free PyMuPDF internal page caches promptly on low-memory containers
+            try:
+                pymupdf.TOOLS.store_shrink(100)
+            except Exception:
+                pass
+            gc.collect()
 
         return page_count, vehicle_model, all_chunks
     finally:

@@ -1,4 +1,5 @@
 import threading
+import time
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,16 +18,25 @@ from app.services.indexing_service import (
 
 
 def _startup_seed_worker(demo_user_id: int) -> None:
+    # Brief delay lets health check respond immediately before PDF parsing begins
+    time.sleep(1.5)
     db = SessionLocal()
     try:
         if AUTO_SEED_SAMPLES and db.query(Document).count() == 0:
-            doc_ids = seed_sample_brochures(db, demo_user_id)
-            db.close()
-            for doc_id in doc_ids:
-                process_document_task(doc_id)
-            return
+            seed_sample_brochures(db, demo_user_id)
+
+        pending_ids = [
+            row[0]
+            for row in db.query(Document.id)
+            .filter(Document.status.in_(["queued", "processing"]))
+            .order_by(Document.id)
+            .all()
+        ]
     finally:
         db.close()
+
+    for doc_id in pending_ids:
+        process_document_task(doc_id)
 
 
 @asynccontextmanager
