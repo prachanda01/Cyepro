@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyundai AI Automotive Consultant | RAG Brochure Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <section id="auth-screen" class="auth-shell">
+    <div class="auth-hero">
+      <div class="auth-hero-inner">
+        <div class="brand-badge">
+          <span class="hyundai-h">H</span>
+          <span>HYUNDAI MOTOR CONSULTANT AI</span>
+        </div>
+        <h1>Intelligent Vehicle Advisory Powered by Official Brochures</h1>
+        <p class="hero-lead">
+          Ask detailed specification questions, compare variants side-by-side, and receive grounded customer recommendations backed directly by official Hyundai PDF brochures.
+        </p>
+        <div class="hero-features">
+          <div class="hero-feat-card">
+            <div class="feat-icon">📄</div>
+            <div>
+              <strong>Brochure RAG Indexing</strong>
+              <span>Layout-aware PDF &amp; variant table extraction with page-level citations.</span>
+            </div>
+          </div>
+          <div class="hero-feat-card">
+            <div class="feat-icon">⚖️</div>
+            <div>
+              <strong>Cross-Model &amp; Trim Comparison</strong>
+              <span>Compare Alcazar vs Creta, i20 vs Aura, and trim matrices instantaneously.</span>
+            </div>
+          </div>
+          <div class="hero-feat-card">
+            <div class="feat-icon">🛡️</div>
+            <div>
+              <strong>Zero-Hallucination Grounding</strong>
+              <span>Every spec is verified against indexed brochures—explicitly flags missing data.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-card-header">
+          <div class="mobile-brand">
+            <span class="hyundai-h dark">H</span>
+            <span>Hyundai Consultant AI</span>
+          </div>
+          <h2>Consultant Access</h2>
+          <p>Sign in with your dealership or reviewer credentials to access the assistant.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tab-login" class="auth-tab active" data-auth-tab="login">Sign In</button>
+          <button type="button" id="tab-register" class="auth-tab" data-auth-tab="register">Create Account</button>
+        </div>
+
+        <div id="auth-error" class="alert-banner hidden" role="alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input id="login-email" type="email" required placeholder="consultant@hyundai.demo" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input id="login-password" type="password" required placeholder="Enter your password" autocomplete="current-password" />
+              <button type="button" class="toggle-pw" data-target="login-password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <button type="submit" id="login-submit" class="btn btn-primary btn-block">Sign In to Workspace</button>
+
+          <div class="demo-box">
+            <div>
+              <strong>Reviewer Demo Account</strong>
+              <span><code>consultant@hyundai.demo</code> / <code>Hyundai@2026</code></span>
+            </div>
+            <button type="button" id="fill-demo-btn" class="btn btn-ghost btn-sm">Auto-fill</button>
+          </div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" required minlength="2" placeholder="e.g. Aarav Sharma" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input id="reg-email" type="email" required placeholder="you@dealership.com" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 8 characters)</label>
+            <div class="password-wrap">
+              <input id="reg-password" type="password" required minlength="8" placeholder="Create a strong password" autocomplete="new-password" />
+              <button type="button" class="toggle-pw" data-target="reg-password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <button type="submit" id="register-submit" class="btn btn-primary btn-block">Create Account &amp; Enter</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="app-screen" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <span class="hyundai-h">H</span>
+          <div>
+            <div class="brand-title">Hyundai AI</div>
+            <div class="brand-sub">Automotive Consultant</div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close navigation">✕</button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-chat-btn" class="btn btn-accent btn-block">+ New Consultation</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="chat">
+          <span class="nav-icon">💬</span>
+          <span>AI Consultant Chat</span>
+        </button>
+        <button type="button" class="nav-item" data-view="documents">
+          <span class="nav-icon">📚</span>
+          <span>Brochure Library</span>
+          <span id="nav-doc-count" class="nav-pill">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section-label">Recent Consultations</div>
+      <div id="conversation-list" class="conversation-list"></div>
+
+      <div class="sidebar-footer">
+        <button type="button" id="open-settings-btn" class="status-pill-btn">
+          <span id="gemini-dot" class="status-dot warn"></span>
+          <span id="gemini-status-label">Checking AI Engine...</span>
+        </button>
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar">H</div>
+          <div class="user-meta">
+            <div id="user-name" class="user-name">Consultant</div>
+            <div id="user-email" class="user-email">user@hyundai.demo</div>
+          </div>
+          <button type="button" id="logout-btn" class="btn btn-ghost btn-xs" title="Sign Out">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open navigation">☰</button>
+          <div>
+            <h2 id="view-title">AI Automotive Consultant</h2>
+            <p id="view-subtitle" class="topbar-sub">Grounded strictly in your indexed Hyundai PDF brochures</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="topbar-docs-shortcut" class="btn btn-outline btn-sm">Manage Brochures</button>
+        </div>
+      </header>
+
+      <!-- CHAT VIEW -->
+      <section id="chat-view" class="view-panel">
+        <div class="model-filter-bar">
+          <span class="filter-label">Brochure Scope:</span>
+          <div id="model-filter-chips" class="filter-chips">
+            <button type="button" class="chip active" data-model="ALL">All Indexed Brochures</button>
+          </div>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+          <!-- Welcome state rendered dynamically when empty -->
+        </div>
+
+        <form id="chat-form" class="chat-composer">
+          <div class="composer-box">
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Ask about Hyundai Alcazar features, compare Alcazar vs Creta, Alcazar variants, or i20 vs Aura recommendations..."
+            ></textarea>
+            <button type="submit" id="chat-send-btn" class="btn btn-primary send-btn">
+              <span>Ask Consultant</span>
+              <span class="send-arrow">→</span>
+            </button>
+          </div>
+          <div class="composer-hint">
+            Press <strong>Enter</strong> to send, <strong>Shift + Enter</strong> for a new line. Answers cite exact brochure pages.
+          </div>
+        </form>
+      </section>
+
+      <!-- DOCUMENTS VIEW -->
+      <section id="documents-view" class="view-panel hidden">
+        <div class="docs-container">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Uploaded Brochures</div>
+              <div id="kpi-total-docs" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Indexed &amp; Ready</div>
+              <div id="kpi-indexed-docs" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Indexed RAG Chunks</div>
+              <div id="kpi-total-chunks" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Models</div>
+              <div id="kpi-models" class="kpi-value kpi-sm">—</div>
+            </div>
+          </div>
+
+          <!-- Upload Card -->
+          <div class="card upload-card">
+            <div class="card-header">
+              <div>
+                <h3>Upload Hyundai PDF Brochure</h3>
+                <p>Uploaded brochures are automatically parsed (text + variant tables) and indexed for RAG retrieval.</p>
+              </div>
+              <div class="header-actions">
+                <button type="button" id="seed-samples-btn" class="btn btn-outline btn-sm">Load Official Sample Brochures</button>
+                <button type="button" id="reprocess-all-btn" class="btn btn-ghost btn-sm">Re-index All</button>
+              </div>
+            </div>
+
+            <form id="upload-form" class="upload-grid">
+              <label id="dropzone" class="dropzone" for="pdf-file-input">
+                <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" class="sr-only" />
+                <div class="dropzone-icon">📤</div>
+                <div id="dropzone-text" class="dropzone-text">
+                  <strong>Drag &amp; drop a Hyundai PDF brochure here</strong> or click to browse (max 35 MB)
+                </div>
+              </label>
+
+              <div class="upload-controls">
+                <div class="form-group">
+                  <label for="vehicle-model-select">Vehicle Model Tag</label>
+                  <select id="vehicle-model-select">
+                    <option value="Auto-detect">Auto-detect from PDF</option>
+                    <option value="Alcazar">Hyundai Alcazar</option>
+                    <option value="Creta">Hyundai Creta</option>
+                    <option value="i20">Hyundai i20</option>
+                    <option value="Aura">Hyundai Aura</option>
+                    <option value="Venue">Hyundai Venue</option>
+                    <option value="Verna">Hyundai Verna</option>
+                    <option value="Exter">Hyundai Exter</option>
+                    <option value="Tucson">Hyundai Tucson</option>
+                    <option value="Ioniq 5">Hyundai Ioniq 5</option>
+                    <option value="Custom">Other / Custom...</option>
+                  </select>
+                </div>
+                <div id="custom-model-wrap" class="form-group hidden">
+                  <label for="custom-model-input">Custom Model Name</label>
+                  <input id="custom-model-input" type="text" placeholder="e.g. Creta N Line" />
+                </div>
+                <button type="submit" id="upload-submit-btn" class="btn btn-primary btn-block" disabled>
+                  Upload &amp; Index Brochure
+                </button>
+              </div>
+            </form>
+            <div id="upload-feedback" class="upload-feedback hidden"></div>
+          </div>
+
+          <!-- Documents Table -->
+          <div class="card docs-list-card">
+            <div class="card-header">
+              <div>
+                <h3>Indexed Brochure Repository</h3>
+                <p>View, inspect, re-index, or remove uploaded Hyundai brochures.</p>
+              </div>
+              <button type="button" id="refresh-docs-btn" class="btn btn-ghost btn-sm">Refresh</button>
+            </div>
+            <div class="table-scroll">
+              <table class="docs-table">
+                <thead>
+                  <tr>
+                    <th>Document Name</th>
+                    <th>Vehicle Model</th>
+                    <th>Upload Date</th>
+                    <th>Pages / Chunks</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="documents-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PDF PREVIEW MODAL -->
+  <div id="pdf-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+    <div class="modal-backdrop" data-close-modal="pdf-modal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="pdf-modal-title">Brochure Preview</h3>
+          <span id="pdf-modal-sub" class="modal-sub"></span>
+        </div>
+        <div class="modal-header-actions">
+          <a id="pdf-download-link" href="#" download class="btn btn-outline btn-sm">Download PDF</a>
+          <button type="button" class="icon-btn" data-close-modal="pdf-modal" aria-label="Close modal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body pdf-modal-body">
+        <iframe id="pdf-iframe" title="Hyundai Brochure PDF Viewer"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEMINI SETTINGS MODAL -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-backdrop" data-close-modal="settings-modal"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <h3 id="settings-modal-title">AI Engine Configuration</h3>
+          <span class="modal-sub">Configure Google Gemini API for dense embeddings &amp; consultant synthesis</span>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="settings-modal" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="settings-status-box" class="settings-status-box"></div>
+        <form id="gemini-settings-form" class="auth-form">
+          <div class="form-group">
+            <label for="gemini-key-input">Google Gemini API Key</label>
+            <input id="gemini-key-input" type="password" required placeholder="AIza..." />
+            <small class="help-text">Get a free API key from Google AI Studio. Stored on the server to power Gemini embeddings &amp; chat.</small>
+          </div>
+          <div class="form-group">
+            <label for="gemini-model-select">Chat Synthesis Model</label>
+            <select id="gemini-model-select">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            </select>
+          </div>
+          <div id="settings-feedback" class="alert-banner hidden"></div>
+          <button type="submit" id="save-gemini-btn" class="btn btn-primary btn-block">Verify &amp; Save API Key</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
