@@ -153,13 +153,14 @@ def embed_texts_gemini(
     if "gemini-embedding-001" not in candidate_models:
         candidate_models.append("gemini-embedding-001")
 
-    batch_size = 25
+    batch_size = 20
+    req_timeout = 8.0 if task_type == "RETRIEVAL_QUERY" else 25.0
     for m_name in candidate_models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:batchEmbedContents"
         all_vecs: List[np.ndarray] = []
         failed = False
         try:
-            with httpx.Client(timeout=12.0) as client:
+            with httpx.Client(timeout=req_timeout) as client:
                 for start in range(0, len(texts), batch_size):
                     batch = texts[start : start + batch_size]
                     payload = {
